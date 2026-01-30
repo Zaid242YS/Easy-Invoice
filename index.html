@@ -1,0 +1,518 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickInvoice - Freelance Invoice Generator</title>
+    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+    <link href="[https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap)" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo">QuickInvoice</div>
+            <p class="tagline">Turn your work description into a professional invoice in seconds.</p>
+        </header>
+
+        <!-- Input Section -->
+        <main>
+            <section class="input-card" id="inputSection">
+                <div class="input-group">
+                    <label for="workDescription">What did you work on?</label>
+                    <textarea id="workDescription" placeholder="e.g. Redesigned the homepage for client X, 5 hours @ $80/hr..."></textarea>
+                    <p class="hint">Tip: Include hours and rate, or a fixed price.</p>
+                </div>
+                <button id="generateBtn" class="primary-btn">
+                    <span>Generate Invoice</span>
+                    <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                </button>
+            </section>
+
+            <!-- Loading State -->
+            <div class="loading-state hidden" id="loadingState">
+                <div class="spinner"></div>
+                <p>Analyzing your work...</p>
+            </div>
+
+            <!-- Results Section -->
+            <section class="result-card hidden" id="resultSection">
+                <div class="invoice-header">
+                    <div>
+                        <h2>INVOICE</h2>
+                        <span class="invoice-id">#<span id="invoiceId">INV-001</span></span>
+                    </div>
+                    <div class="status-badge">DRAFT</div>
+                </div>
+
+                <div class="invoice-body">
+                    <div class="line-item">
+                        <span class="label">Description</span>
+                        <p id="invoiceDescription" class="description-text">Work description goes here...</p>
+                    </div>
+                    
+                    <div class="invoice-details">
+                        <div class="detail-group">
+                            <span class="label">Hours / Qty</span>
+                            <span class="value" id="invoiceQty">-</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="label">Rate</span>
+                            <span class="value" id="invoiceRate">-</span>
+                        </div>
+                        <div class="detail-group total-group">
+                            <span class="label">Total Amount</span>
+                            <span class="value total" id="invoiceTotal">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="invoice-actions">
+                    <button class="secondary-btn" onclick="location.reload()">Create New</button>
+                    <button class="primary-btn" id="printBtn">Download PDF</button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 QuickInvoice. Designed for Freelancers.</p>
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+```
+<!-- slide -->
+```css
+:root {
+    --primary-color: #2E5D4B;
+    --primary-hover: #244A3C;
+    --secondary-color: #8FA99B;
+    --accent-color: #D4E0D9;
+    --bg-color: #FAF9F6;
+    --card-bg: #FFFFFF;
+    --text-main: #1A1A1A;
+    --text-muted: #666666;
+    --border-color: #E5E5E5;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --radius: 16px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* Header */
+header {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+}
+
+.tagline {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+/* Cards */
+section {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    border: 1px solid white;
+    transition: all 0.3s ease;
+}
+
+/* Input Section */
+.input-group {
+    margin-bottom: 1.5rem;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--primary-color);
+    font-size: 1.1rem;
+}
+
+textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    resize: vertical;
+    transition: border-color 0.2s;
+    background-color: #FAFAFA;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background-color: white;
+}
+
+.hint {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+}
+
+/* Buttons */
+button {
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    border: none;
+    transition: all 0.2s;
+}
+
+.primary-btn {
+    background-color: var(--primary-color);
+    color: white;
+    width: 100%;
+    padding: 1rem;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.primary-btn:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.secondary-btn {
+    background-color: transparent;
+    color: var(--text-muted);
+    padding: 1rem;
+    font-size: 0.9rem;
+}
+
+.secondary-btn:hover {
+    color: var(--text-main);
+    text-decoration: underline;
+}
+
+/* Loading State */
+.loading-state {
+    text-align: center;
+    padding: 2rem;
+    color: var(--primary-color);
+    font-weight: 500;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--accent-color);
+    border-top: 4px solid var(--primary-color);
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Results Section */
+.invoice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--bg-color);
+}
+
+.invoice-header h2 {
+    color: var(--primary-color);
+    letter-spacing: 0.05em;
+    font-size: 1.5rem;
+}
+
+.invoice-id {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+
+.status-badge {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+    padding: 0.4rem 0.8rem;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.invoice-body {
+    margin-bottom: 2rem;
+}
+
+.line-item {
+    margin-bottom: 2rem;
+}
+
+.label {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.description-text {
+    font-size: 1.1rem;
+    color: var(--text-main);
+}
+
+.invoice-details {
+    background-color: var(--bg-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.detail-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-group .value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.total-group {
+    grid-column: span 2;
+    border-top: 1px solid rgba(0,0,0,0.05);
+    padding-top: 1rem;
+    margin-top: 0.5rem;
+}
+
+.total-group .value {
+    font-size: 2rem;
+    color: var(--primary-color);
+}
+
+.invoice-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.invoice-actions .primary-btn {
+    width: auto;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+}
+
+/* Utilities */
+.hidden {
+    display: none !important;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.result-card:not(.hidden) {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    color: #999;
+    font-size: 0.8rem;
+}
+```
+<!-- slide -->
+```javascript
+document.addEventListener('DOMContentLoaded', () => {
+    // DOM Elements
+    const generateBtn = document.getElementById('generateBtn');
+    const inputSection = document.getElementById('inputSection');
+    const loadingState = document.getElementById('loadingState');
+    const resultSection = document.getElementById('resultSection');
+    const workDescriptionInput = document.getElementById('workDescription');
+    const printBtn = document.getElementById('printBtn');
+
+    // Output Elements
+    const invoiceIdEl = document.getElementById('invoiceId');
+    const invoiceDescriptionEl = document.getElementById('invoiceDescription');
+    const invoiceQtyEl = document.getElementById('invoiceQty');
+    const invoiceRateEl = document.getElementById('invoiceRate');
+    const invoiceTotalEl = document.getElementById('invoiceTotal');
+
+    generateBtn.addEventListener('click', () => {
+        const text = workDescriptionInput.value.trim();
+        
+        if (!text) {
+            alert('Please describe your work first.');
+            return;
+        }
+
+        // 1. Transition to Loading State
+        inputSection.classList.add('hidden');
+        loadingState.classList.remove('hidden');
+
+        // 2. Simulate Processing (Mock AI)
+        setTimeout(() => {
+            const invoiceData = analyzeText(text);
+            
+            // 3. Render Results
+            renderInvoice(invoiceData);
+
+            // 4. Transition to Results State
+            loadingState.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+        }, 1500); // 1.5s delay for effect
+    });
+
+    printBtn.addEventListener('click', () => {
+        window.print();
+    });
+
+    // Mock AI Logic
+    function analyzeText(input) {
+        // Simple regex to extract numbers
+        // Patterns to look for: "5 hours", "10 hrs", "$50", "50 USD", "@ 50"
+        
+        // Default values
+        let hours = 1;
+        let rate = 0;
+        let total = 0;
+
+        // Try to find "hours"
+        const hoursMatch = input.match(/(\d+(\.\d+)?)\s*(hours|hrs|hr)/i);
+        if (hoursMatch) {
+            hours = parseFloat(hoursMatch[1]);
+        }
+
+        // Try to find "rate" or money values
+        // Looks for $XX or XX/hr
+        const moneyMatches = input.match(/\$?\s?(\d+(\.\d+)?)/g);
+        
+        // If we found money numbers, logic to guess which is rate
+        if (moneyMatches) {
+            // Filter out the hours number to avoid confusion if possible, 
+            // but for simple MVP we just take the last number as rate if it looks like money
+            // or if we found a specific "@ $XX" pattern
+            
+            const rateMatch = input.match(/(@|at)\s*\$?\s*(\d+(\.\d+)?)/i);
+            if (rateMatch) {
+                rate = parseFloat(rateMatch[2]);
+            } else {
+                // If no "@", just take the largest number found that isn't the hours
+                const numbers = moneyMatches.map(m => parseFloat(m.replace(/[^0-9.]/g, '')));
+                // simple heuristic: if we have hours, the other number is likely rate.
+                // if only one number, treat as fixed price (hours=1, rate=number)
+                
+                if (numbers.length > 0) {
+                     // Find a number that is not the hours
+                     const otherNum = numbers.find(n => n !== hours);
+                     if (otherNum) {
+                         rate = otherNum;
+                     } else if (numbers.length === 1 && !hoursMatch) {
+                         // Only one number found, assume it's a fixed price
+                         rate = numbers[0];
+                         hours = 1;
+                     } else {
+                         // Fallback
+                         rate = numbers[0]; 
+                     }
+                }
+            }
+        }
+
+        // Calculate
+        total = hours * rate;
+
+        // Generate ID
+        const randomId = Math.floor(1000 + Math.random() * 9000);
+
+        return {
+            id: `INV-2026-${randomId}`,
+            description: input,
+            hours: hours,
+            rate: rate,
+            total: total
+        };
+    }
+
+    function renderInvoice(data) {
+        invoiceIdEl.textContent = data.id;
+        invoiceDescriptionEl.textContent = data.description;
+        
+        // Format Currency
+        const formatter = new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+        });
+
+        invoiceQtyEl.textContent = `${data.hours} hrs`;
+        invoiceRateEl.textContent = formatter.format(data.rate) + '/hr';
+        invoiceTotalEl.textContent = formatter.format(data.total);
+
+        // If it looks like a fixed price (1 hr), adjust display
+        if (data.hours === 1 && !data.description.match(/1\s*(hour|hr)/i)) {
+            invoiceQtyEl.textContent = '1 (Fixed)';
+            invoiceRateEl.textContent = 'Flat Rate';
+        }
+    }
+});
+```
